@@ -162,9 +162,16 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           if (state == 'draft' || state == 'planned')
             FilledButton.icon(
               icon: const Icon(Icons.location_on),
-              label: const Text('Check In (captures GPS now)'),
+              label: const Text('Check In (GPS location tracked)'),
               onPressed: _busy ? null : _checkIn,
             ),
+          if (state == 'in_progress' && _visit['checkout_time'] == null) ...[
+            const SizedBox(height: 12),
+            const Chip(
+              avatar: Icon(Icons.gps_fixed, color: Colors.green, size: 18),
+              label: Text('GPS tracking active'),
+            ),
+          ],
           if (state == 'in_progress' && _visit['visit_record_id'] != null && _visit['checkout_time'] == null) ...[
             const SizedBox(height: 12),
             FilledButton.icon(

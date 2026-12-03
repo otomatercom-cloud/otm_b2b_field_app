@@ -50,7 +50,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.scope == 'today' ? "Today's Visits" : 'Upcoming Visits')),
+      appBar: AppBar(title: Text(widget.scope == 'today' ? "Today's Visits" : widget.scope == 'completed' ? 'Completed Visits' : 'Upcoming Visits')),
       body: RefreshIndicator(
         onRefresh: _load,
         child: _loading
@@ -77,7 +77,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                               ),
                             ),
                             title: Text(inst['name'] ?? ''),
-                            subtitle: Text('${inst['address'] ?? ''}\nState: ${v['state']}'),
+                            subtitle: Text('${inst['address'] ?? ''}\n${v['visit_date'] ?? ''}  |  ${v['state']}'),
                             isThreeLine: true,
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () async {

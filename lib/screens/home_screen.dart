@@ -120,6 +120,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 24),
                       FilledButton.tonalIcon(
+                        icon: const Icon(Icons.event_available),
+                        label: const Text('Upcoming Visits'),
+                        onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const VisitListScreen(scope: 'upcoming'))),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.tonalIcon(
+                        icon: const Icon(Icons.task_alt),
+                        label: const Text('Completed Visits'),
+                        onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const VisitListScreen(scope: 'completed'))),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.tonalIcon(
                         icon: const Icon(Icons.add_location_alt),
                         label: const Text('Plan a Visit'),
                         onPressed: () async {
