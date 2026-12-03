@@ -13,7 +13,7 @@ class OtmB2bFieldApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Otomater B2B Field App',
+      title: 'B2B Field App',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF1565C0),

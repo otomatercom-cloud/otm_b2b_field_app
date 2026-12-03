@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Otomater B2B Field</string>
+	<string>B2B Field App</string>
 	<key>CFBundleExecutable</key>
 	<string>Runner</string>
 	<key>CFBundleIdentifier</key>
@@ -34,14 +34,16 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>B2B Field App needs the camera to take a live photo at check-in.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Otomater B2B Field needs your location to record the GPS position of each institution visit (Check In / Check Out).</string>
+	<string>B2B Field App needs your location to record the GPS position of each institution visit (Check In / Check Out).</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Otomater B2B Field needs your location to record the GPS position of each institution visit (Check In / Check Out).</string>
+	<string>B2B Field App needs your location to record the GPS position of each institution visit (Check In / Check Out).</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

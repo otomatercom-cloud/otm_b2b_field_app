@@ -39,7 +39,7 @@ class TrackingService {
         distanceFilter: 25,
         intervalDuration: const Duration(seconds: 30),
         foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationTitle: 'Otomater B2B',
+          notificationTitle: 'B2B Field App',
           notificationText: 'Location tracking is on while your visit/trip is active.',
           enableWakeLock: true,
         ),

@@ -56,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   const Icon(Icons.business_center, size: 64, color: Color(0xFF1565C0)),
                   const SizedBox(height: 8),
-                  const Text('Otomater B2B Field App',
+                  const Text('B2B Field App',
                       textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                   const Text('Logic School of Management',
                       textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),

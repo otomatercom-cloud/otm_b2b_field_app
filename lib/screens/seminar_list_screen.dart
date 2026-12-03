@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../api_client.dart';
 import '../location_helper.dart';
+import 'dart:async';
 import '../tracking_service.dart';
+import '../photo_helper.dart';
 
 class SeminarListScreen extends StatefulWidget {
   const SeminarListScreen({super.key});
@@ -16,10 +18,23 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
   bool _busy = false;
   String? _error;
 
+  Timer? _ticker;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _items.any((s) => s['checkin_time'] != null && s['checkout_time'] == null)) {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -54,9 +69,12 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
   }
 
   Future<void> _checkIn(Map s) => _run(() async {
+        if (!await LocationHelper.ensureReady(context)) return;
+        final photo = await PhotoHelper.takeCheckinPhoto();
+        if (photo == null) throw 'A live photo is required to check in.';
         final pos = await LocationHelper.getCurrentPosition();
         if (pos == null) throw LocationException('Could not get your location. Try again in an open area.');
-        await ApiClient.instance.seminarCheckIn(s['plan_id'] as int, pos.latitude, pos.longitude);
+        await ApiClient.instance.seminarCheckIn(s['plan_id'] as int, pos.latitude, pos.longitude, photo);
       });
 
   Future<void> _checkOut(Map s) => _run(() async {
@@ -97,15 +115,19 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
                         if (s['seminar_id'] == false || s['seminar_id'] == null)
                           FilledButton.icon(
                             icon: const Icon(Icons.location_on),
-                            label: const Text('Check In (location required)'),
+                            label: const Text('Check In'),
                             onPressed: _busy ? null : () => _checkIn(s),
                           )
                         else if (s['checkout_time'] == null)
-                          FilledButton.icon(
-                            icon: const Icon(Icons.logout),
-                            label: const Text('Check Out'),
-                            onPressed: _busy ? null : () => _checkOut(s),
-                          )
+                          Builder(builder: (_) {
+                            final wait = checkoutWaitSeconds(
+                                s['checkin_time'] as String?, (s['min_checkout_minutes'] as num?)?.toInt() ?? 30);
+                            return FilledButton.icon(
+                              icon: const Icon(Icons.logout),
+                              label: Text(wait > 0 ? 'Check Out in ${fmtWait(wait)}' : 'Check Out'),
+                              onPressed: (_busy || wait > 0) ? null : () => _checkOut(s),
+                            );
+                          })
                         else
                           const Text('Seminar done.', style: TextStyle(color: Colors.green)),
                       ]),

@@ -143,6 +143,7 @@ class ApiClient {
   Future<Map<String, dynamic>> checkIn({
     required int planId,
     required String visitPurpose,
+    required String photo,
     double? latitude,
     double? longitude,
   }) async {
@@ -152,6 +153,7 @@ class ApiClient {
       body: jsonEncode({
         'plan_id': planId,
         'visit_purpose': visitPurpose,
+        'photo': photo,
         'latitude': latitude,
         'longitude': longitude,
       }),
@@ -235,8 +237,9 @@ class ApiClient {
     return data['seminars'] as List<dynamic>? ?? [];
   }
 
-  Future<Map<String, dynamic>> seminarCheckIn(int planId, double lat, double lng) =>
-      _post('/otm_b2b/mobile/seminar/checkin', {'plan_id': planId, 'latitude': lat, 'longitude': lng});
+  Future<Map<String, dynamic>> seminarCheckIn(int planId, double lat, double lng, String photo) =>
+      _post('/otm_b2b/mobile/seminar/checkin',
+          {'plan_id': planId, 'latitude': lat, 'longitude': lng, 'photo': photo});
 
   Future<Map<String, dynamic>> seminarCheckOut(int seminarId, {double? lat, double? lng}) =>
       _post('/otm_b2b/mobile/seminar/checkout', {'seminar_id': seminarId, 'latitude': lat, 'longitude': lng});

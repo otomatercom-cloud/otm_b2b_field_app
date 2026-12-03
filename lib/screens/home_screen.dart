@@ -7,6 +7,7 @@ import 'seminar_list_screen.dart';
 import 'trip_screen.dart';
 import 'plan_visit_screen.dart';
 import '../tracking_service.dart';
+import '../location_helper.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,6 +25,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _load();
+    // Ask for location permission once, up front (no GPS-off dialog here).
+    LocationHelper.ensurePermission();
   }
 
   Future<void> _load() async {

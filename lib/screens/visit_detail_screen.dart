@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../api_client.dart';
 import '../location_helper.dart';
+import 'dart:async';
 import '../tracking_service.dart';
+import '../photo_helper.dart';
 import 'complete_visit_screen.dart';
 
 class VisitDetailScreen extends StatefulWidget {
@@ -14,6 +16,26 @@ class VisitDetailScreen extends StatefulWidget {
 }
 
 class _VisitDetailScreenState extends State<VisitDetailScreen> {
+  Timer? _ticker;
+  int _wait = 0;
+
+  int _calcWait() => checkoutWaitSeconds(
+      _visit['checkin_time'] as String?, (_visit['min_checkout_minutes'] as num?)?.toInt() ?? 0);
+
+  void _startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      final w = _calcWait();
+      if (mounted) setState(() => _wait = w);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
   late Map<String, dynamic> _visit;
   bool _busy = false;
   String? _error;
@@ -22,6 +44,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   void initState() {
     super.initState();
     _visit = widget.visit;
+    _wait = _calcWait();
+    _startTicker();
   }
 
   Map<String, dynamic> get _institution => _visit['institution'] as Map<String, dynamic>;
@@ -32,6 +56,10 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       _error = null;
     });
     try {
+      if (!await LocationHelper.ensureReady(context)) {
+        setState(() => _busy = false);
+        return;
+      }
       final purpose = await showDialog<String>(
         context: context,
         builder: (ctx) => SimpleDialog(
@@ -52,6 +80,10 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         setState(() => _busy = false);
         return;
       }
+      final photo = await PhotoHelper.takeCheckinPhoto();
+      if (photo == null) {
+        throw 'A live photo is required to check in.';
+      }
       final pos = await LocationHelper.getCurrentPosition();
       if (pos == null) {
         throw LocationException('Could not get your location. Move to an open area and try again.');
@@ -59,6 +91,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       final result = await ApiClient.instance.checkIn(
         planId: _visit['plan_id'] as int,
         visitPurpose: purpose,
+        photo: photo,
         latitude: pos.latitude,
         longitude: pos.longitude,
       );
@@ -67,6 +100,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           ..._visit,
           'state': 'in_progress',
           'visit_record_id': result['visit_record_id'],
+          'visit_purpose': result['visit_purpose'],
+          'checkin_time': result['checkin_time'],
+          'min_checkout_minutes': result['min_checkout_minutes'],
         };
       });
       await TrackingService.instance.setReason('visit', true);
@@ -197,8 +233,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
             const SizedBox(height: 12),
             FilledButton.icon(
               icon: const Icon(Icons.logout),
-              label: const Text('Check Out'),
-              onPressed: _busy ? null : _checkOut,
+              label: Text(_wait > 0 ? 'Check Out in ${fmtWait(_wait)}' : 'Check Out'),
+              onPressed: (_busy || _wait > 0) ? null : _checkOut,
             ),
           ],
           if (state == 'in_progress' || state == 'planned' || state == 'draft') ...[

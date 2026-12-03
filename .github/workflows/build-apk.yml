@@ -23,7 +23,7 @@ jobs:
               'INTERNET', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'CALL_PHONE',
               'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION', 'POST_NOTIFICATIONS', 'WAKE_LOCK'])
           s = s.replace('<application', perms + '    <application', 1)
-          s = s.replace('android:label="otm_b2b_field_app"', 'android:label="Otomater B2B Field"')
+          s = s.replace('android:label="otm_b2b_field_app"', 'android:label="B2B Field App"')
           open(p, 'w').write(s)
           PY
       - run: flutter pub get
