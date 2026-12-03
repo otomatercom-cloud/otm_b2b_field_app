@@ -8,6 +8,7 @@ import 'trip_screen.dart';
 import 'plan_visit_screen.dart';
 import '../tracking_service.dart';
 import '../location_helper.dart';
+import '../notification_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -37,6 +38,9 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final data = await ApiClient.instance.getDashboard();
       setState(() => _dashboard = data);
+      try {
+        await NotificationService.instance.syncVisits(await ApiClient.instance.getVisits());
+      } catch (_) {}
       try {
         final trip = await ApiClient.instance.getCurrentTrip();
         await TrackingService.instance.setReason('trip', trip != null);

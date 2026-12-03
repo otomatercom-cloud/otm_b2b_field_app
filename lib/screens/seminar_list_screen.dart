@@ -4,6 +4,7 @@ import '../location_helper.dart';
 import 'dart:async';
 import '../tracking_service.dart';
 import '../photo_helper.dart';
+import '../notification_service.dart';
 
 class SeminarListScreen extends StatefulWidget {
   const SeminarListScreen({super.key});
@@ -44,6 +45,7 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
     });
     try {
       _items = await ApiClient.instance.getSeminars();
+      NotificationService.instance.syncSeminars(_items);
       final active = _items.any((s) => s['checkin_time'] != null && s['checkout_time'] == null);
       await TrackingService.instance.setReason('seminar', active);
     } catch (e) {
@@ -87,6 +89,7 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
           lng = pos?.longitude;
         } catch (_) {}
         await ApiClient.instance.seminarCheckOut(s['seminar_id'] as int, lat: lat, lng: lng);
+        await NotificationService.instance.cancelCheckoutReminders('seminar', s['plan_id'] as int);
         await TrackingService.instance.flush();
       });
 

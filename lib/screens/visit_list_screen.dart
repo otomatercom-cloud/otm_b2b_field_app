@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../api_client.dart';
 import 'visit_detail_screen.dart';
+import '../notification_service.dart';
 
 class VisitListScreen extends StatefulWidget {
   final String scope; // 'today' | 'upcoming'
@@ -29,6 +30,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
     try {
       final visits = await ApiClient.instance.getVisits(scope: widget.scope);
       setState(() => _visits = visits);
+      if (widget.scope == 'today') NotificationService.instance.syncVisits(visits);
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {

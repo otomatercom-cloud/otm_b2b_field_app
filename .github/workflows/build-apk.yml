@@ -26,6 +26,25 @@ jobs:
           s = s.replace('android:label="otm_b2b_field_app"', 'android:label="B2B Field App"')
           open(p, 'w').write(s)
           PY
+      - name: Enable core-library desugaring (needed by local notifications)
+        run: |
+          python3 - <<'PY'
+          import os
+          kts = 'android/app/build.gradle.kts'
+          grv = 'android/app/build.gradle'
+          if os.path.exists(kts):
+              s = open(kts).read()
+              if 'isCoreLibraryDesugaringEnabled' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
+                  s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+                  open(kts, 'w').write(s)
+          elif os.path.exists(grv):
+              s = open(grv).read()
+              if 'coreLibraryDesugaringEnabled' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
+                  s += '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n'
+                  open(grv, 'w').write(s)
+          PY
       - name: Disable Android lint (lint crashes on a plugin with this JDK; not needed for the APK)
         run: |
           mkdir -p ~/.gradle/init.d

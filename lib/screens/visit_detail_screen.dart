@@ -5,6 +5,7 @@ import '../location_helper.dart';
 import 'dart:async';
 import '../tracking_service.dart';
 import '../photo_helper.dart';
+import '../notification_service.dart';
 import 'complete_visit_screen.dart';
 
 class VisitDetailScreen extends StatefulWidget {
@@ -109,6 +110,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         };
       });
       await TrackingService.instance.setReason('visit', true);
+      await NotificationService.instance.scheduleCheckoutReminders(
+        kind: 'visit',
+        planId: _visit['plan_id'] as int,
+        name: _institution['name'] ?? '',
+        checkinUtc: result['checkin_time'] as String?,
+        minMinutes: (result['min_checkout_minutes'] as num?)?.toInt() ?? 15,
+      );
+      await NotificationService.instance.showNow(
+          3, 'Checked in', '${_institution['name']} - check-out opens in ${(result['min_checkout_minutes'] ?? 15)} min.');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Checked in - location captured.')),
@@ -142,6 +152,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       );
       setState(() => _visit = {..._visit, 'checkout_time': r['checkout_time']});
       await TrackingService.instance.setReason('visit', false);
+      await NotificationService.instance.cancelCheckoutReminders('visit', _visit['plan_id'] as int);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Checked out. Now enter the visit details.')));

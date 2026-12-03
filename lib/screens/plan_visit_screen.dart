@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../api_client.dart';
+import '../notification_service.dart';
 
 class PlanVisitScreen extends StatefulWidget {
   const PlanVisitScreen({super.key});
@@ -46,6 +47,11 @@ class _PlanVisitScreenState extends State<PlanVisitScreen> {
         purpose: _purpose.text.trim(),
         priority: _priority,
       );
+      final now = DateTime.now();
+      if (_date.year == now.year && _date.month == now.month && _date.day == now.day) {
+        await NotificationService.instance.showNow(
+            2, 'Visit planned for today', '${_institution!['name']} - open the app to check in.');
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Visit planned. You will get a Telegram notification.')));
