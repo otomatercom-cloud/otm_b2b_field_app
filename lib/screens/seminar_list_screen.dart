@@ -69,11 +69,13 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
   }
 
   Future<void> _checkIn(Map s) => _run(() async {
-        if (!await LocationHelper.ensureReady(context)) return;
+        if (!await LocationHelper.ensureReady(context)) {
+          throw 'NOT CHECKED IN: location (GPS) is off or not allowed. Turn it on and try again.';
+        }
         final photo = await PhotoHelper.takeCheckinPhoto();
-        if (photo == null) throw 'A live photo is required to check in.';
+        if (photo == null) throw 'NOT CHECKED IN: a live photo is required.';
         final pos = await LocationHelper.getCurrentPosition();
-        if (pos == null) throw LocationException('Could not get your location. Try again in an open area.');
+        if (pos == null) throw LocationException('NOT CHECKED IN: could not get your location. Try again in an open area.');
         await ApiClient.instance.seminarCheckIn(s['plan_id'] as int, pos.latitude, pos.longitude, photo);
       });
 

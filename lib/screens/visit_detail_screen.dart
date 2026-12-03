@@ -57,7 +57,10 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     });
     try {
       if (!await LocationHelper.ensureReady(context)) {
-        setState(() => _busy = false);
+        setState(() {
+          _busy = false;
+          _error = 'NOT CHECKED IN: location (GPS) is off or not allowed. Turn it on and try again.';
+        });
         return;
       }
       final purpose = await showDialog<String>(
@@ -82,11 +85,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       }
       final photo = await PhotoHelper.takeCheckinPhoto();
       if (photo == null) {
-        throw 'A live photo is required to check in.';
+        throw 'NOT CHECKED IN: a live photo is required.';
       }
       final pos = await LocationHelper.getCurrentPosition();
       if (pos == null) {
-        throw LocationException('Could not get your location. Move to an open area and try again.');
+        throw LocationException('NOT CHECKED IN: could not get your location. Move to an open area and try again.');
       }
       final result = await ApiClient.instance.checkIn(
         planId: _visit['plan_id'] as int,
