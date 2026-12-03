@@ -142,13 +142,19 @@ class ApiClient {
 
   Future<Map<String, dynamic>> checkIn({
     required int planId,
+    required String visitPurpose,
     double? latitude,
     double? longitude,
   }) async {
     final resp = await http.post(
       _uri('/otm_b2b/mobile/visit/checkin'),
       headers: _headers,
-      body: jsonEncode({'plan_id': planId, 'latitude': latitude, 'longitude': longitude}),
+      body: jsonEncode({
+        'plan_id': planId,
+        'visit_purpose': visitPurpose,
+        'latitude': latitude,
+        'longitude': longitude,
+      }),
     );
     return _handle(resp);
   }

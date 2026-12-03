@@ -32,12 +32,33 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       _error = null;
     });
     try {
+      final purpose = await showDialog<String>(
+        context: context,
+        builder: (ctx) => SimpleDialog(
+          title: const Text('Purpose of this check-in'),
+          children: [
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, 'visit'),
+              child: const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('Institution Visit', style: TextStyle(fontSize: 16))),
+            ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, 'seminar'),
+              child: const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('Seminar', style: TextStyle(fontSize: 16))),
+            ),
+          ],
+        ),
+      );
+      if (purpose == null) {
+        setState(() => _busy = false);
+        return;
+      }
       final pos = await LocationHelper.getCurrentPosition();
       if (pos == null) {
         throw LocationException('Could not get your location. Move to an open area and try again.');
       }
       final result = await ApiClient.instance.checkIn(
         planId: _visit['plan_id'] as int,
+        visitPurpose: purpose,
         latitude: pos.latitude,
         longitude: pos.longitude,
       );
@@ -162,7 +183,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           if (state == 'draft' || state == 'planned')
             FilledButton.icon(
               icon: const Icon(Icons.location_on),
-              label: const Text('Check In (GPS location tracked)'),
+              label: const Text('Check In'),
               onPressed: _busy ? null : _checkIn,
             ),
           if (state == 'in_progress' && _visit['checkout_time'] == null) ...[

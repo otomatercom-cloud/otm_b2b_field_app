@@ -1,7 +1,7 @@
 name: otm_b2b_field_app
 description: Otomater B2B Field App - visit check-in, GPS capture, visit completion
 publisher: Otomater
-version: 1.2.1+4
+version: 1.3.0+5
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
