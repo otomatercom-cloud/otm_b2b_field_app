@@ -83,7 +83,13 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       setState(() => _visit = {..._visit, 'checkout_time': r['checkout_time']});
       await TrackingService.instance.setReason('visit', false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Checked out.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Checked out. Now enter the visit details.')));
+        // Straight into the details form after check-out.
+        final done = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => CompleteVisitScreen(visit: _visit)),
+        );
+        if (done == true && mounted) Navigator.of(context).pop();
       }
     } catch (e) {
       setState(() => _error = e.toString());

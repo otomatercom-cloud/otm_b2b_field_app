@@ -5,6 +5,7 @@ import 'visit_list_screen.dart';
 import 'institutions_screen.dart';
 import 'seminar_list_screen.dart';
 import 'trip_screen.dart';
+import 'plan_visit_screen.dart';
 import '../tracking_service.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -118,6 +119,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                       const SizedBox(height: 24),
+                      FilledButton.tonalIcon(
+                        icon: const Icon(Icons.add_location_alt),
+                        label: const Text('Plan a Visit'),
+                        onPressed: () async {
+                          await Navigator.of(context)
+                              .push(MaterialPageRoute(builder: (_) => const PlanVisitScreen()));
+                          _load();
+                        },
+                      ),
+                      const SizedBox(height: 12),
                       FilledButton.tonalIcon(
                         icon: const Icon(Icons.school),
                         label: const Text("Today's Seminars"),

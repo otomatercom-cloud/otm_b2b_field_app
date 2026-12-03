@@ -153,6 +153,27 @@ class ApiClient {
     return _handle(resp);
   }
 
+  Future<Map<String, dynamic>> planVisit({
+    required int institutionId,
+    required String visitDate,
+    double? expectedTime,
+    String? purpose,
+    String priority = 'medium',
+  }) async {
+    final resp = await http.post(
+      _uri('/otm_b2b/mobile/visit/plan'),
+      headers: _headers,
+      body: jsonEncode({
+        'institution_id': institutionId,
+        'visit_date': visitDate,
+        'expected_time': expectedTime ?? 0,
+        'purpose': purpose ?? '',
+        'priority': priority,
+      }),
+    );
+    return _handle(resp);
+  }
+
   Future<Map<String, dynamic>> checkOut({
     required int visitRecordId,
     double? latitude,
