@@ -237,11 +237,12 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               onPressed: (_busy || _wait > 0) ? null : _checkOut,
             ),
           ],
-          if (state == 'in_progress' || state == 'planned' || state == 'draft') ...[
+          // Only after check-out (details are entered then). Never before check-in.
+          if (state == 'in_progress' && _visit['checkout_time'] != null) ...[
             const SizedBox(height: 12),
             FilledButton.tonalIcon(
-              icon: const Icon(Icons.check_circle),
-              label: const Text('Complete Visit'),
+              icon: const Icon(Icons.edit_note),
+              label: const Text('Enter Visit Details'),
               onPressed: _busy
                   ? null
                   : () async {
