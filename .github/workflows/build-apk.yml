@@ -26,6 +26,16 @@ jobs:
           s = s.replace('android:label="otm_b2b_field_app"', 'android:label="B2B Field App"')
           open(p, 'w').write(s)
           PY
+      - name: Disable Android lint (lint crashes on a plugin with this JDK; not needed for the APK)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/no-lint.gradle <<'EOF'
+          allprojects {
+            tasks.configureEach { t ->
+              if (t.name.startsWith('lint')) { t.enabled = false }
+            }
+          }
+          EOF
       - run: flutter pub get
       - name: Build release APK (server + DB baked in)
         env:
