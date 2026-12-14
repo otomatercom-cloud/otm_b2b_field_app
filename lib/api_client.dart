@@ -274,8 +274,12 @@ class ApiClient {
   }
 
   /// [noMeter] = vehicle meter not working: nothing to enter at start, KM is typed at each stop.
-  Future<Map<String, dynamic>> startTrip(double meter, {bool noMeter = false}) =>
-      _tripCall('/otm_b2b/mobile/trip/start', {'start_meter': meter, if (noMeter) 'no_meter': true});
+  Future<Map<String, dynamic>> startTrip(double meter, {bool noMeter = false, int? vehicleTypeId}) =>
+      _tripCall('/otm_b2b/mobile/trip/start', {
+        'start_meter': meter,
+        if (noMeter) 'no_meter': true,
+        if (vehicleTypeId != null) 'vehicle_type_id': vehicleTypeId
+      });
 
   Future<Map<String, dynamic>> addTripStop(
           {required double value, bool km = false, int? planId, String? locationName}) =>
