@@ -186,11 +186,23 @@ class ApiClient {
     required int visitRecordId,
     double? latitude,
     double? longitude,
+    String? entryMode,
+    double? meterReading,
+    double? manualKm,
+    String? clientUuid,
   }) async {
     final resp = await http.post(
       _uri('/otm_b2b/mobile/visit/checkout'),
       headers: _headers,
-      body: jsonEncode({'visit_record_id': visitRecordId, 'latitude': latitude, 'longitude': longitude}),
+      body: jsonEncode({
+        'visit_record_id': visitRecordId,
+        'latitude': latitude,
+        'longitude': longitude,
+        if (entryMode != null) 'entry_mode': entryMode,
+        if (meterReading != null) 'meter_reading': meterReading,
+        if (manualKm != null) 'manual_km': manualKm,
+        if (clientUuid != null) 'client_uuid': clientUuid,
+      }),
     );
     return _handle(resp);
   }

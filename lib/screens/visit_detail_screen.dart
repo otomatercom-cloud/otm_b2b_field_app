@@ -131,7 +131,60 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     }
   }
 
+  /// Asks for the meter reading / KM at college check-out. Returns null if
+  /// no KM is needed (no open trip or setting OFF) or the user chose Skip;
+  /// check-out itself is never blocked by this.
+  Future<Map<String, dynamic>?> _askKm() async {
+    Map<String, dynamic>? trip;
+    try {
+      trip = await ApiClient.instance.getCurrentTrip();
+    } catch (_) {
+      return null;
+    }
+    if (trip == null || trip['checkout_km_on'] != true) return null;
+    final manualOn = trip['manual_km_on'] == true;
+    final ctrl = TextEditingController();
+    var manual = false;
+    final last = (trip['end_meter'] as num?)?.toDouble() ?? 0;
+    return showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text('KM at ${_institution['name'] ?? 'college'}'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Last meter reading: ${last.toStringAsFixed(1)}'),
+            if (manualOn)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Enter KM instead of meter'),
+                value: manual,
+                onChanged: (v) => setD(() => manual = v),
+              ),
+            TextField(
+              controller: ctrl,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: manual ? 'KM travelled from last stop' : 'Meter reading now'),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Skip KM')),
+            FilledButton(
+              onPressed: () {
+                final v = double.tryParse(ctrl.text.trim());
+                Navigator.pop(ctx, v == null ? null : {'mode': manual ? 'km' : 'meter', 'value': v});
+              },
+              child: const Text('Check Out'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _checkOut() async {
+    final km = await _askKm();
+    if (!mounted) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -149,13 +202,19 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         visitRecordId: _visit['visit_record_id'] as int,
         latitude: lat,
         longitude: lng,
+        entryMode: km?['mode'] as String?,
+        meterReading: km != null && km['mode'] == 'meter' ? (km['value'] as double) : null,
+        manualKm: km != null && km['mode'] == 'km' ? (km['value'] as double) : null,
+        clientUuid: '${DateTime.now().microsecondsSinceEpoch}-${_visit['visit_record_id']}-app0000',
       );
       setState(() => _visit = {..._visit, 'checkout_time': r['checkout_time']});
       await TrackingService.instance.setReason('visit', false);
       await NotificationService.instance.cancelCheckoutReminders('visit', _visit['plan_id'] as int);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Checked out. Now enter the visit details.')));
+            SnackBar(content: Text(r['km_error'] != null
+                ? 'Checked out, but KM not saved: ${r['km_error']}'
+                : 'Checked out. Now enter the visit details.')));
         // Straight into the details form after check-out.
         final done = await Navigator.of(context).push<bool>(
           MaterialPageRoute(builder: (_) => CompleteVisitScreen(visit: _visit)),
