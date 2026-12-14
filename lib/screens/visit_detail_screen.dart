@@ -7,6 +7,7 @@ import '../tracking_service.dart';
 import '../photo_helper.dart';
 import '../notification_service.dart';
 import 'complete_visit_screen.dart';
+import 'trip_screen.dart';
 
 class VisitDetailScreen extends StatefulWidget {
   final Map<String, dynamic> visit;
@@ -137,7 +138,29 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   Future<Map<String, dynamic>?> _askKm() async {
     Map<String, dynamic>? trip;
     try {
-      trip = await ApiClient.instance.getCurrentTrip();
+      final info = await ApiClient.instance.getTripInfo();
+      trip = (info['trip'] as Map?)?.cast<String, dynamic>();
+      if (trip == null && info['checkout_km_on'] == true && mounted) {
+        // KM is needed but no day trip is running: say so instead of silently skipping.
+        final go = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (ctx) => AlertDialog(
+            title: const Text('KM not started'),
+            content: const Text('No day trip is running, so KM cannot be recorded for this college. '
+                'Start the trip (enter start meter) from the Trip screen, or check out without KM.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Check out without KM')),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Open Trip')),
+            ],
+          ),
+        );
+        if (go == true && mounted) {
+          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TripScreen()));
+          return _askKm();
+        }
+        return null;
+      }
     } catch (_) {
       return null;
     }
@@ -283,6 +306,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                   ]),
                   const SizedBox(height: 4),
                   Chip(label: Text('Status: $state')),
+                  if (_visit['checkin_time'] != null)
+                    Text('Checked in: ${fmtLocalTime(_visit['checkin_time'] as String?)}'),
+                  if (_visit['checkout_time'] != null)
+                    Text('Checked out: ${fmtLocalTime(_visit['checkout_time'] as String?)}',
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
                 ],
               ),
             ),

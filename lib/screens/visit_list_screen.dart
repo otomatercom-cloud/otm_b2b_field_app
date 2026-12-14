@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../photo_helper.dart';
 import '../api_client.dart';
 import 'visit_detail_screen.dart';
 import '../notification_service.dart';
@@ -79,7 +80,9 @@ class _VisitListScreenState extends State<VisitListScreen> {
                               ),
                             ),
                             title: Text(inst['name'] ?? ''),
-                            subtitle: Text('${inst['address'] ?? ''}\n${v['visit_date'] ?? ''}  |  ${v['state']}'),
+                            subtitle: Text('${inst['address'] ?? ''}\n${v['visit_date'] ?? ''}  |  ${v['state']}'
+                                '${v['checkin_time'] != null ? '\nIn: ${fmtLocalTime(v['checkin_time'] as String?)}' : ''}'
+                                '${v['checkout_time'] != null ? '   Out: ${fmtLocalTime(v['checkout_time'] as String?)}' : ''}'),
                             isThreeLine: true,
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () async {

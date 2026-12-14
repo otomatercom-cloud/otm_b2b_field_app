@@ -34,3 +34,13 @@ String fmtWait(int secs) {
   final s = (secs % 60).toString().padLeft(2, '0');
   return '$m:$s';
 }
+
+/// Server UTC time string -> local "dd-MM HH:mm" (or '-' if empty).
+String fmtLocalTime(String? utc) {
+  if (utc == null || utc.isEmpty) return '-';
+  final t = DateTime.tryParse('${utc.replaceFirst(' ', 'T')}Z');
+  if (t == null) return utc;
+  final l = t.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(l.day)}-${two(l.month)} ${two(l.hour)}:${two(l.minute)}';
+}

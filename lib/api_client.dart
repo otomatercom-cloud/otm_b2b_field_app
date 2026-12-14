@@ -262,6 +262,12 @@ class ApiClient {
     return (data['trip'] as Map?)?.cast<String, dynamic>();
   }
 
+  /// Whole trip/current payload: {trip, checkout_km_on}.
+  Future<Map<String, dynamic>> getTripInfo() async {
+    final resp = await http.get(_uri('/otm_b2b/mobile/trip/current'), headers: _headers);
+    return _handle(resp);
+  }
+
   Future<Map<String, dynamic>> _tripCall(String path, Map<String, dynamic> body) async {
     final data = await _post(path, body);
     return (data['trip'] as Map).cast<String, dynamic>();
