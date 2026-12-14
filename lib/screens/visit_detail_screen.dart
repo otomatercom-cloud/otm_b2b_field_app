@@ -167,7 +167,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     if (trip == null || trip['checkout_km_on'] != true) return null;
     final manualOn = trip['manual_km_on'] == true;
     final ctrl = TextEditingController();
-    var manual = false;
+    // Trip started with a broken meter (start 0, no readings): default to typing KM.
+    var manual = manualOn && ((trip['start_meter'] as num?) ?? 0) == 0;
     final last = (trip['end_meter'] as num?)?.toDouble() ?? 0;
     return showDialog<Map<String, dynamic>>(
       context: context,

@@ -18,6 +18,7 @@ class _TripScreenState extends State<TripScreen> {
   final _meter = TextEditingController();
   final _place = TextEditingController();
   int? _planId; // null = other place
+  bool _noMeter = false; // vehicle meter not working: type KM instead
 
   @override
   void initState() {
@@ -45,7 +46,9 @@ class _TripScreenState extends State<TripScreen> {
   }
 
   Future<void> _run(Future<Map<String, dynamic>?> Function(double m) fn) async {
-    final m = _readMeter();
+    // Starting a day with a broken meter needs no number.
+    final startingNoMeter = _trip == null && _noMeter;
+    final m = startingNoMeter ? 0.0 : _readMeter();
     if (m == null) return;
     setState(() {
       _busy = true;
@@ -84,20 +87,30 @@ class _TripScreenState extends State<TripScreen> {
                   ListTile(dense: true, title: Text('${l['name']}'), trailing: Text('${l['km']} km')),
               ],
               const SizedBox(height: 12),
-              TextField(
-                controller: _meter,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: _trip == null ? 'Starting meter reading' : 'Current meter reading',
-                  border: const OutlineInputBorder(),
-                ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Meter not working - enter KM'),
+                subtitle: const Text('Type the KM travelled instead of a meter reading'),
+                value: _noMeter,
+                onChanged: (v) => setState(() => _noMeter = v),
               ),
+              if (!(_trip == null && _noMeter))
+                TextField(
+                  controller: _meter,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: _trip == null
+                        ? 'Starting meter reading'
+                        : _noMeter ? 'KM travelled from last stop' : 'Current meter reading',
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
               const SizedBox(height: 12),
               if (_trip == null)
                 FilledButton.icon(
                   icon: const Icon(Icons.play_arrow),
                   label: const Text('Start Day (tracking on)'),
-                  onPressed: _busy ? null : () => _run((m) => ApiClient.instance.startTrip(m)),
+                  onPressed: _busy ? null : () => _run((m) => ApiClient.instance.startTrip(m, noMeter: _noMeter)),
                 ),
               if (active) ...[
                 DropdownButtonFormField<int?>(
@@ -120,13 +133,13 @@ class _TripScreenState extends State<TripScreen> {
                   label: const Text('Add Stop'),
                   onPressed: _busy
                       ? null
-                      : () => _run((m) => ApiClient.instance.addTripStop(meter: m, planId: _planId, locationName: _place.text)),
+                      : () => _run((m) => ApiClient.instance.addTripStop(value: m, km: _noMeter, planId: _planId, locationName: _place.text)),
                 ),
                 const SizedBox(height: 8),
                 FilledButton.tonalIcon(
                   icon: const Icon(Icons.home),
                   label: const Text('Return Home & Finish Day'),
-                  onPressed: _busy ? null : () => _run((m) => ApiClient.instance.finishTrip(m)),
+                  onPressed: _busy ? null : () => _run((m) => ApiClient.instance.finishTrip(m, km: _noMeter)),
                 ),
               ],
             ]),

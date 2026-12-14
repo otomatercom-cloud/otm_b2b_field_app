@@ -273,15 +273,21 @@ class ApiClient {
     return (data['trip'] as Map).cast<String, dynamic>();
   }
 
-  Future<Map<String, dynamic>> startTrip(double meter) =>
-      _tripCall('/otm_b2b/mobile/trip/start', {'start_meter': meter});
+  /// [noMeter] = vehicle meter not working: nothing to enter at start, KM is typed at each stop.
+  Future<Map<String, dynamic>> startTrip(double meter, {bool noMeter = false}) =>
+      _tripCall('/otm_b2b/mobile/trip/start', {'start_meter': meter, if (noMeter) 'no_meter': true});
 
-  Future<Map<String, dynamic>> addTripStop({required double meter, int? planId, String? locationName}) =>
-      _tripCall('/otm_b2b/mobile/trip/stop',
-          {'meter_reading': meter, if (planId != null) 'plan_id': planId, 'location_name': locationName ?? ''});
+  Future<Map<String, dynamic>> addTripStop(
+          {required double value, bool km = false, int? planId, String? locationName}) =>
+      _tripCall('/otm_b2b/mobile/trip/stop', {
+        if (km) 'entry_mode': 'km',
+        km ? 'manual_km' : 'meter_reading': value,
+        if (planId != null) 'plan_id': planId,
+        'location_name': locationName ?? ''
+      });
 
-  Future<Map<String, dynamic>> finishTrip(double meter) =>
-      _tripCall('/otm_b2b/mobile/trip/finish', {'meter_reading': meter});
+  Future<Map<String, dynamic>> finishTrip(double value, {bool km = false}) =>
+      _tripCall('/otm_b2b/mobile/trip/finish', {if (km) 'entry_mode': 'km', km ? 'manual_km' : 'meter_reading': value});
 
   Future<int> sendPings(List<Map<String, dynamic>> points) async {
     final data = await _post('/otm_b2b/mobile/track/ping', {'points': points});
